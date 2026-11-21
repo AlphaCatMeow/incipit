@@ -331,7 +331,7 @@ function assertRuntimeSourceContracts() {
   assert(
     install.includes('buildInstallManifestPreamble(installContracts)') &&
       install.includes("name: 'install.webviewConfig'") &&
-      install.includes('buildHostRouteContract(target, extJsOriginal, webviewOriginal)') &&
+      install.includes('buildHostRouteContract(target, extJsOriginal, webviewOriginal, options.officialManifest)') &&
       install.includes("installContractFromAssessment(") &&
       install.includes("'install.implicitSelectionSend'") &&
       install.includes("'install.streamUnhandledCase'") &&
@@ -1203,6 +1203,14 @@ function assertAtMentionCommandPatchVariants() {
       forbidden: ['deliverAtMention', '__incipitSurface'],
     },
     {
+      label: 'batched delivery family (2.1.330)',
+      fixture: AT_MENTION_DELIVERY_FIXTURE.replaceAll('AtMention(', 'AtMentions(')
+        .replace('stashAtMentionFor', 'stashAtMentionsFor')
+        .replace('await r("@"+n.document.fileName)', 'await r(["@"+n.document.fileName])'),
+      expected: ['await r([__incipitMention]);return!0'],
+      forbidden: ['await r(__incipitMention)'],
+    },
+    {
       label: 'delivery family (>= 2.1.231)',
       fixture: AT_MENTION_DELIVERY_FIXTURE,
       // The host helper already walks deliver -> reveal -> stash -> openLast,
@@ -1338,6 +1346,30 @@ function assertMonacoDiffSpanPatchVariants() {
       `${label}: second pass should report 已存在: ${relines.join(' | ')}`);
   }
 
+  // 2.1.330 reads the editor size from a helper. Keep the host expression
+  // intact, including its evaluation count, and inspect only direct options.
+  const dynamic = monacoDiffFixture(
+    MONACO_STOCK_INLINE.replace('fontSize:12', 'nested:{fontSize:12},fontSize:xD()'),
+    MONACO_STOCK_MODAL.replace('fontSize:12', 'fontSize:xD()'),
+  ).replaceAll('ed.createDiffEditor', 'host.$ed.createDiffEditor');
+  assert.deepStrictEqual(__test.monacoDiffEditorOptionSpans(dynamic).map(span => span.api),
+    ['host.$ed', 'host.$ed']);
+  const [withFont, fontStatus] = __test.patchMonacoDiffFont(dynamic);
+  assert.match(fontStatus, /已写入/);
+  assert.strictEqual(countLiteral(withFont, 'fontSize:xD(),fontFamily:'), 2);
+  assert.strictEqual(countLiteral(withFont, 'xD()'), 2);
+  assert(withFont.includes('nested:{fontSize:12}'));
+  assert.strictEqual(countLiteral(withFont, 'lineNumbers:"on",lineDecorationsWidth:0'), 2);
+  const [sameFont, repeatStatus] = __test.patchMonacoDiffFont(withFont);
+  assert.strictEqual(sameFont, withFont);
+  assert.match(repeatStatus, /已存在/);
+  for (const ambiguous of ['nested:{fontSize:12}', 'fontSize:12,fontSize:xD()']) {
+    const invalid = monacoDiffFixture(MONACO_STOCK_INLINE, MONACO_STOCK_MODAL.replace('fontSize:12', ambiguous));
+    const [unchanged, status] = __test.patchMonacoDiffFont(invalid);
+    assert.strictEqual(unchanged, invalid);
+    assert.match(status, /降级/);
+  }
+
   // Legacy incipit-patched shapes (pre-picker theme expression, font family
   // present but lineNumbers:"on" without decorations width, modal scrollbar
   // forced hidden) must normalize without double-patching.
@@ -1370,6 +1402,27 @@ function assertMonacoDiffSpanPatchVariants() {
     assert(/降级/.test(line), 'missing createDiffEditor must degrade');
   }
   console.log('patch-contracts: ok monaco diff span anchors');
+}
+
+function assertPreviouslyUnknownRouteUpgrades(root) {
+  const extension = fs.readFileSync(path.join(root, 'extension.js'), 'utf8');
+  const webview = fs.readFileSync(path.join(root, 'webview', 'index.js'), 'utf8');
+  const version = versionFromFixtureRoot(root);
+  const target = { version };
+  const recognized = __test.buildHostRouteContract(target, extension, webview);
+  const oldEntry = { ...recognized, status: 'degraded', anchorReason: 'unknown-version-or-content' };
+  const oldWebview = 'globalThis.__incipitInstallManifest = Object.freeze(' +
+    JSON.stringify({ schemaVersion: 1, entries: [oldEntry] }) + ');\n' + webview;
+  const digest = text => require('crypto').createHash('sha256').update(text).digest('hex');
+  const manifest = { claudeCodeVersion: version, entries: [
+    { logicalName: 'extension.js', sha256: digest(extension) },
+    { logicalName: 'webview/index.js', sha256: digest(webview) },
+  ] };
+  assert.deepStrictEqual(__test.buildHostRouteContract(target, extension, oldWebview, manifest), recognized,
+    'reapply must recognize the original bundle pair recorded in the official restore point');
+  manifest.entries[1].sha256 = manifest.entries[1].sha256.slice(0, 16) + '0'.repeat(48);
+  assert.deepStrictEqual(__test.buildHostRouteContract(target, extension, oldWebview, manifest), oldEntry,
+    'a matching short fingerprint alone must not upgrade an unknown host');
 }
 
 function testFixture(root) {
@@ -1582,7 +1635,7 @@ function assertPrivateMessageGuardIgnoresLogText(root) {
     `${root}: private message guard should not depend on exact host log text`,
   );
   assert(
-    /\.webview\.onDidReceiveMessage\(\(([A-Za-z_$][\w$]*)\)=>\{if\(\1&&\1\.__incipit===true\)return;[\s\S]{0,500}?[A-Za-z_$][\w$]*\?\.fromClient\(\1\)/.test(patched),
+    /\.webview\.onDidReceiveMessage\((?:[A-Za-z_$][\w$]*\()?\(([A-Za-z_$][\w$]*)\)=>\{if\(\1&&\1\.__incipit===true\)return;[\s\S]{0,500}?[A-Za-z_$][\w$]*\?\.fromClient\(\1\)/.test(patched),
     `${root}: private incipit messages must be guarded before host fromClient dispatch`,
   );
 }
@@ -1599,6 +1652,29 @@ function assertAtMentionBridgePatchDegrades(root) {
   );
 }
 
+function assertWrappedMessageListeners() {
+  const { privateMessageListeners } = require('../src/host-message-guard');
+  const direct = 'v.webview.onDidReceiveMessage((m)=>{comm?.fromClient(m)},null,subs)';
+  const wrapped = 'v.webview.onDidReceiveMessage(wrap((m)=>{log(m);comm?.fromClient(m)}),null,subs)';
+  for (const source of [direct, wrapped]) {
+    const listeners = privateMessageListeners(source);
+    assert.strictEqual(listeners.length, 1, 'must recognize the forwarding callback');
+    const [{ insertIndex, guard }] = listeners;
+    const patched = source.slice(0, insertIndex) + guard + source.slice(insertIndex);
+    const forwarded = [];
+    const sandbox = {
+      v: { webview: { onDidReceiveMessage(fn) { fn({ __incipit: true }); fn({ type: 'ready' }); } } },
+      comm: { fromClient(msg) { forwarded.push(msg.type); } },
+      wrap: fn => fn, log() {}, subs: [],
+    };
+    vm.runInNewContext(patched, sandbox);
+    assert.deepStrictEqual(forwarded, ['ready']);
+    assert(privateMessageListeners(patched)[0].patched);
+  }
+  assert.deepStrictEqual(privateMessageListeners(wrapped.replace('fromClient(m)', 'fromClient(other)')), []);
+}
+
+assertWrappedMessageListeners();
 assertRuntimeSourceContracts();
 assertHostStateBridgePatchVariants();
 assertAtMentionCommandPatchVariants();
@@ -1627,6 +1703,7 @@ if (!fixtures.length) {
   process.exit(0);
 }
 
+assertPreviouslyUnknownRouteUpgrades(fixtures[0]);
 assertLowRiskVisualPatchDegrades(fixtures[fixtures.length - 1]);
 assertMarkdownPreprocessPatchDegrades(fixtures[fixtures.length - 1]);
 assertImplicitSelectionUpstreamSafe(fixtures[fixtures.length - 1]);

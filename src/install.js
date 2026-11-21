@@ -254,9 +254,64 @@ const HOST_CONTACT_ROUTE_CATALOG = Object.freeze([
     webviewSha256: 'c06c44d5e45fc8484ca2d7408b321dcda947466c6e583ef8bbe6f5c5dec24286',
   },
   {
+    version: '2.1.227',
+    extensionSha256: '0146a5abc0f2de7125d77e479cd53eab917b947629e2ee05517e2093040cdee3',
+    webviewSha256: '6257163c47fe06ba848ac246e64877ae6af9690c35fa54137c4dc7c5ff8d7ca0',
+  },
+  {
     version: '2.1.231',
     extensionSha256: '7951e104be33cfaf0d0cc98a1c2621000b29021a9b1e9fef511ffdda9281af67',
     webviewSha256: '98150befd672dffc371d3209f2184667c2ca0c049ab7fc54cbfb174836949844',
+  },
+  {
+    version: '2.1.232',
+    extensionSha256: 'd36b97cfe48a585986c7a626e05cc537159909213acb0ce74c34c78789c00672',
+    webviewSha256: 'efadaaf81f71194cb46d2282a5690f6e4bba489c3418575be167f8926b4a3c44',
+  },
+  {
+    version: '2.1.233',
+    extensionSha256: '4cbaabbd387a03ca5cf43138f230fe4f16893e30bfa657c7953b5825d4a1de51',
+    webviewSha256: 'd9c15ef4c5bf94ac8e54d8bfd58aae29ac48d0997b8e731197bb4a86c3894f4c',
+  },
+  {
+    version: '2.1.234',
+    extensionSha256: 'ba5ff4ebe5f6709f13062bcc56a32f787eac91940f82e61297ed1dfb234a2280',
+    webviewSha256: 'b559f085792ac8b0b0e46926f804b5b6c4cf99e984f4b8e0d09ccc72bd343015',
+  },
+  {
+    version: '2.1.235',
+    extensionSha256: 'ef6edd5ffe64cf5d6313685c90bc2694b150c561b0aee8ee27a71e3140423cd8',
+    webviewSha256: '76d4a29bb65cb5aa5792d519a9025cd9877c9d20c8a35a53394b1fed48956d97',
+  },
+  {
+    version: '2.1.238',
+    extensionSha256: '70799d3bf0d558d19b102d4869ca53463f724c5f431d0d9df940bf6fbfd26a94',
+    webviewSha256: '6ba7df68ca165a0d694df51871c33869447cedce0157eb70d3f569d7b271bc0e',
+  },
+  {
+    version: '2.1.239',
+    extensionSha256: '685839cb5e5c5583f4d25bd9d577dc8122efd22005e6c8cbebd1ee7d8366086a',
+    webviewSha256: '81f9172c72a16ee64ea1e47af55c770200dbbba26d726edf6d9657f74fcabbdc',
+  },
+  {
+    version: '2.1.241',
+    extensionSha256: 'dfad55e168977ad34d83183bab0bf73b799e18752e935df9c39608b5243b22b2',
+    webviewSha256: '282b68c13d0caec6426798214dc7b1182b3d141b76de0b3a2042420d338d625e',
+  },
+  {
+    version: '2.1.246',
+    extensionSha256: '624eba9eacd3a44d40e4d7f9b061573a9e12e6ac5e479d55782e2c36e105d11a',
+    webviewSha256: 'b4d80db0926cde6e11b17d744d954782c54ece6c658f59de19ce7070f9dc54da',
+  },
+  {
+    version: '2.1.247',
+    extensionSha256: '2874f2dddc0e43a0812aa8d30d299f598b727b28c15400adf88cd32fd4d3c35d',
+    webviewSha256: '31b4fa25b8e799a0e6bc31d6544513152a8b960f69a843c3c7df91a399630559',
+  },
+  {
+    version: '2.1.250',
+    extensionSha256: '8dc9e924e755afd3f65fff266d50aef21afe5bf8ae25ead1c67d2fa6dc90db0d',
+    webviewSha256: 'd00e7db099e2ba4f11cd4dae4dec6e433c5a3a632e9b8fb23c4b748957799c72',
   },
   {
     version: '2.1.251',
@@ -269,9 +324,74 @@ const HOST_CONTACT_ROUTE_CATALOG = Object.freeze([
     webviewSha256: '559c3a4f04c143e05c52893a95394c1d77b2cda760dad7dbb732ba2dd91bac70',
   },
   {
+    version: '2.1.260',
+    extensionSha256: 'aab302fc0cfaf490d4ca3c1755396459bd5704c4db5231a8b242bd0f8ad2ee25',
+    webviewSha256: '5444ee19e2a8f2485951c3a46d0dbde4e3d52eecb8336e22b2de3c35ac63c7f0',
+  },
+  {
+    version: '2.1.263',
+    extensionSha256: '0eb46198cbb1ae18578de0f7b28ba8903ac0fd4a5d213eeb7c7973f11d9bffb7',
+    webviewSha256: 'a03b67638da956c9b1c403c639e52ba339ccecaacb52cf28d7d8eabd38b31339',
+  },
+  {
+    version: '2.1.269',
+    extensionSha256: '16b13dc77131961e61725cac7926389f4ba56fd1c371d428ec935b9ec5fd5e9d',
+    webviewSha256: '26770bd9305a06514017cf6d0766487b38782f3d672261fdb70094ca51d83057',
+  },
+  {
+    version: '2.1.270',
+    extensionSha256: '3fb0abbb980d4b27c35ea52be075f753a2893817a3375bc03a29a3f59cd158be',
+    webviewSha256: 'ec85ff7f907e9791c5222dfdd9dfc3b8c3db758fb2e48ca55f917d8901d0aa1e',
+  },
+  {
+    version: '2.1.272',
+    extensionSha256: 'b7500d7a0eb971cacef16c669d0cefa9c00e6400844b5a8d5cf1001f78a0ea71',
+    webviewSha256: 'c94f5af74c832afa3631443ca16336cae587155f08fff0e22c340133f448e618',
+  },
+  {
     version: '2.1.278',
     extensionSha256: '3f6e126db2dc28d21d1745ae75089d5041e7f594c0d31a1a9ebd4daeb968d60d',
     webviewSha256: '8f9ed42eab7b64602b042f23649225e28dea388c4cb2d9ca0443e5ca82d721f3',
+  },
+  {
+    version: '2.1.280',
+    extensionSha256: '3860db58e46870cf9464ca4b34d3ed915009ab914bf51a4a6899581aed74a8a9',
+    webviewSha256: '19ba8b6d409ef1fb56f122d9308e09473ba97e516e7ce1e2a0b9d4074d6df625',
+  },
+  {
+    version: '2.1.291',
+    extensionSha256: 'b339d116ae4f5a6c9d0cfc9efefff7b15b522e71f2c236bf9883dd10c72c56de',
+    webviewSha256: 'ff7d8268232646e1c7ccea887b4609cf8e67b694c9f61ba81c7ae94f04327fc3',
+  },
+  {
+    version: '2.1.300',
+    extensionSha256: 'f8c439c3e06fecf2132ffc6fb70d426b040d3850db0785ba61f38c5373c3ec6a',
+    webviewSha256: 'b88e8c07e0dee268073f4c02af831b772b3ac7b7ab5d9a59aec1213172907611',
+  },
+  {
+    version: '2.1.301',
+    extensionSha256: '65d43f4637c6a519d2b9b6b06be3b1f40532a437303684da87f349b7d1e2cd61',
+    webviewSha256: '6603f2115a3d7b8a5286b527cb9d5c30749c98b97c7147f3da771ac04319e610',
+  },
+  {
+    version: '2.1.307',
+    extensionSha256: 'a7b39f39b2824158a343b355d8f7f42b88dab41ed7bd8b329a93c331b0867995',
+    webviewSha256: '0ceffb0fd2022e4cec27bc8175f5416fefa5fc838c533d2e6dad878510eb0b49',
+  },
+  {
+    version: '2.1.323',
+    extensionSha256: 'cdc6cc5caf6a677dffe798c3805266a9e0612d0fe722b240a87bc9ce5e20060e',
+    webviewSha256: '2722206536d987d4b7e448b3b3b5b8acce3b6c493c1b4aa30a49def4d946db6a',
+  },
+  {
+    version: '2.1.325',
+    extensionSha256: '1f94855dd66098c4ef63cc54b20f14fc08483c7a766249cb16500a3f5bbff12f',
+    webviewSha256: '5bf0e85aeded6204050df563ab0f3f76dde93405d37df606a599d0fbc0f17b6c',
+  },
+  {
+    version: '2.1.330',
+    extensionSha256: 'd7d997a0dfd6634830268bb34f6292466f9a0d5a62e4c6f4d3302c3854c59089',
+    webviewSha256: 'da6a959ba0a253849744a262df61a05afe04959869f2b0cd3ccdf8ab9661e47f',
   },
 ]);
 
@@ -336,13 +456,13 @@ const MARKDOWN_CODE_HIGHLIGHT_CALL =
 const AT_MENTION_COMMAND_ANCHOR_PATTERN =
   /function ([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*),([A-Za-z_$][\w$]*),([A-Za-z_$][\w$]*)\)\{([\s\S]{0,900}?)(\2\.push\(([A-Za-z_$][\w$]*)\.commands\.registerCommand\("claude-vscode\.insertAtMention")/g;
 const AT_MENTION_DELIVERY_ANCHOR_PATTERN =
-  /function ([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*),([A-Za-z_$][\w$]*)\)\{(async function ([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*)\)\{if\(\3\.deliverAtMention\(\6\)\)return;if\(\3\.revealAndDeliverAtMention\(\6\)\)return;\3\.stashAtMentionForNextChatSurface\(\6\)[\s\S]{0,200}?\})(\2\.push\(([A-Za-z_$][\w$]*)\.commands\.registerCommand\("claude-vscode\.insertAtMention")/g;
+  /function ([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*),([A-Za-z_$][\w$]*)\)\{(async function ([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*)\)\{if\(\3\.deliverAtMention(s?)\(\6\)\)return;if\(\3\.revealAndDeliverAtMention\7\(\6\)\)return;\3\.stashAtMention\7ForNextChatSurface\(\6\)[\s\S]{0,200}?\})(\2\.push\(([A-Za-z_$][\w$]*)\.commands\.registerCommand\("claude-vscode\.insertAtMention")/g;
 const AT_MENTION_COMMAND_PATCHED_RE =
   /commands\.registerCommand\("incipit\.claudeCode\.insertAtMention",async\(__incipitMention\)=>\{if\(typeof __incipitMention==="string"\)\{if\(![A-Za-z_$][\w$]*\.hasVisibleWebview\(\)\)await [A-Za-z_$][\w$]*\.commands\.executeCommand\("claude-vscode\.editor\.openLast"\);let __incipitFire=\(\)=>[A-Za-z_$][\w$]*\.fire\(__incipitMention\);setTimeout\(__incipitFire,80\);setTimeout\(__incipitFire,360\);return!0\}return!1\}\)/;
 const CLAUDE_VISIBLE_COMMAND_PATCHED_RE =
   /commands\.registerCommand\("incipit\.claudeCode\.hasVisibleWebview",\(\)=>[A-Za-z_$][\w$]*\.hasVisibleWebview\(\)\)/;
 const AT_MENTION_DELIVERY_PATCHED_RE =
-  /commands\.registerCommand\("incipit\.claudeCode\.insertAtMention",async\(__incipitMention\)=>\{if\(typeof __incipitMention!=="string"\)return!1;await [A-Za-z_$][\w$]*\(__incipitMention\);return!0\}\)/;
+  /commands\.registerCommand\("incipit\.claudeCode\.insertAtMention",async\(__incipitMention\)=>\{if\(typeof __incipitMention!=="string"\)return!1;await [A-Za-z_$][\w$]*\((?:__incipitMention|\[__incipitMention\])\);return!0\}\)/;
 const CLAUDE_SURFACE_VISIBLE_PATCHED_RE =
   /commands\.registerCommand\("incipit\.claudeCode\.hasVisibleWebview",\(\)=>\{try\{for\(let __incipitSurface of [A-Za-z_$][\w$]*\.webviews\)if\(__incipitSurface\.isChatSurface&&__incipitSurface\.isVisible\(\)\)return!0;return!1\}catch\(__incipitShapeError\)\{return!0\}\}\)/;
 const IMPLICIT_SELECTION_SEND_BRANCH_PATTERN =
@@ -420,8 +540,6 @@ const MONACO_DIFF_THEME_EXPR =
 const MONACO_DIFF_FONT_FAMILY_OPTIONS =
   'fontFamily:"\'Rec Mono Linear\', Consolas, Monaco, \'Courier New\', monospace",fontLigatures:false,fontVariations:"\\"MONO\\" 1, \\"CASL\\" 0, \\"slnt\\" 0"';
 const MONACO_DIFF_FONT_FAMILY_PATCHED_RE = /fontFamily:"'Rec Mono Linear'/g;
-// `(?![\d.])` keeps the seed from matching fontSize:120 / fontSize:12.5.
-const MONACO_DIFF_FONT_SIZE_SEED_RE = /fontSize:12(?![\d.])/g;
 const MONACO_DIFF_LINE_NUMBERS_OFF_RE = /lineNumbers:"off"/g;
 const MONACO_DIFF_LINE_NUMBERS_LEGACY_ON_RE = /lineNumbers:"on"(?!,lineDecorationsWidth:0)/g;
 const MONACO_DIFF_LINE_NUMBERS_PATCHED_RE = /lineNumbers:"on",lineDecorationsWidth:0/g;
@@ -2018,7 +2136,7 @@ function previousHostRouteContract(webviewText, version) {
   return patchContract(entry);
 }
 
-function buildHostRouteContract(target, extensionText, webviewText) {
+function buildHostRouteContract(target, extensionText, webviewText, officialManifest) {
   const version = String(target && target.version || 'unknown');
   const extensionSha256 = sha256Text(extensionText);
   const webviewSha256 = sha256Text(webviewText);
@@ -2033,7 +2151,23 @@ function buildHostRouteContract(target, extensionText, webviewText) {
   // the generated install manifest remains byte-stable and retains the real
   // official fingerprint instead of replacing it with process-state text.
   const previousRoute = alreadyPatched ? previousHostRouteContract(webviewText, version) : null;
-  if (previousRoute) return previousRoute;
+  if (previousRoute) {
+    // Older releases recorded valid official builds as unknown before their hashes were cataloged.
+    if (previousRoute.status === 'degraded' && previousRoute.anchorReason === 'unknown-version-or-content' &&
+        officialManifest?.claudeCodeVersion === version && Array.isArray(officialManifest.entries)) {
+      const originalHash = name => officialManifest.entries.find(entry => entry.logicalName === name)?.sha256;
+      const originalExtension = originalHash('extension.js');
+      const originalWebview = originalHash('webview/index.js');
+      if (previousRoute.fingerprint.extensionSha256 === shortSha(originalExtension) &&
+          previousRoute.fingerprint.webviewSha256 === shortSha(originalWebview) &&
+          HOST_CONTACT_ROUTE_CATALOG.some(item => item.version === version &&
+            item.extensionSha256 === originalExtension && item.webviewSha256 === originalWebview)) {
+        return patchContract({ ...previousRoute, status: 'patched', anchorReason: 'known-version-content',
+          fingerprint: { ...previousRoute.fingerprint, knownRoutes: HOST_CONTACT_ROUTE_CATALOG.length } });
+      }
+    }
+    return previousRoute;
+  }
   return patchContract({
     name: 'install.hostRoute',
     status: route ? 'patched' : (alreadyPatched ? 'preExisting' : 'degraded'),
@@ -2634,7 +2768,27 @@ function patchMarkdownChildren(content) {
 // rewrite inside its balanced function body so adjacent minified code never
 // becomes part of the anchor.
 function markdownCodeComponentCandidates(content) {
-  return regexMatches(MARKDOWN_CODE_COMPONENT_SIGNATURE_PATTERN, content).map(match => {
+  const signatures = regexMatches(MARKDOWN_CODE_COMPONENT_SIGNATURE_PATTERN, content);
+  // 2.1.330 registers a selector. Its false branch is the plain code renderer.
+  const registrations = regexMatches(/[{,]code:([A-Za-z_$][\w$]*)\([A-Za-z_$][\w$]*\),img:/g, content);
+  if (registrations.length) {
+    if (registrations.length !== 1 || signatures.length) return [];
+    const identifier = '([A-Za-z_$][\\w$]*)';
+    const selector = escapeRegExpLiteral(registrations[0][1]);
+    const selectors = regexMatches(new RegExp(
+      `\\bfunction ${selector}\\(${identifier}\\)\\{return \\1\\?${identifier}:${identifier}\\}`,
+      'g',
+    ), content);
+    if (selectors.length !== 1 || selectors[0][2] === selectors[0][3]) return [];
+    const fallback = escapeRegExpLiteral(selectors[0][3]);
+    const declarations = regexMatches(new RegExp(
+      `\\bfunction ${fallback}\\(\\{children:${identifier},className:${identifier}\\}\\)\\{`,
+      'g',
+    ), content);
+    if (declarations.length !== 1) return [];
+    signatures.push(declarations[0]);
+  }
+  return signatures.map(match => {
     const openIndex = match.index + match[0].length - 1;
     const closeIndex = findMatchingBrace(content, openIndex);
     return {
@@ -2643,6 +2797,7 @@ function markdownCodeComponentCandidates(content) {
       closeIndex,
       bodyStart: openIndex + 1,
       signature: match[0],
+      namedFallback: registrations.length === 1,
       childrenVar: match[1],
       classNameVar: match[2],
       body: closeIndex >= 0 ? content.slice(openIndex + 1, closeIndex) : null,
@@ -2693,7 +2848,9 @@ function rawMarkdownCodeComponentPrefix(component) {
 
 function markdownCodeComponentBodyIsPatched(component) {
   if (!component || component.body == null) return false;
-  const declaration = component.body.match(
+  const guard = component.namedFallback ? `if(typeof ${component.childrenVar}==="string"){` : '';
+  if (!component.body.startsWith(guard)) return false;
+  const declaration = component.body.slice(guard.length).match(
     /^let ([A-Za-z_$][\w$]*)=String\(([A-Za-z_$][\w$]*)\),__incipitHtml;/,
   );
   if (!declaration || declaration[2] !== component.childrenVar) return false;
@@ -2734,8 +2891,10 @@ function markdownCodeComponentReplacement(component, shape) {
   const highlightedWithoutClass = family === 'classic'
     ? `${rendererVar}.default.createElement("code",{className:"hljs",dangerouslySetInnerHTML:{__html:__incipitHtml}})`
     : `${rendererVar}("code",{className:"hljs",dangerouslySetInnerHTML:{__html:__incipitHtml}})`;
+  // The native renderer delegates structured children to the named fallback.
+  const guard = component.namedFallback ? `if(typeof ${childrenVar}==="string"){` : '';
   return (
-    signature +
+    signature + guard +
     `let ${codeVar}=String(${childrenVar}),__incipitHtml;` +
     `if(${classNameVar}){` +
     `__incipitHtml=${MARKDOWN_CODE_HIGHLIGHT_CALL}${codeVar},${classNameVar});` +
@@ -2745,7 +2904,7 @@ function markdownCodeComponentReplacement(component, shape) {
     `if(${codeVar}.indexOf("\\n")!==-1){` +
     `__incipitHtml=${MARKDOWN_CODE_HIGHLIGHT_CALL}${codeVar},"");` +
     `if(__incipitHtml!==null&&__incipitHtml!==void 0)return ${highlightedWithoutClass}` +
-    `}`
+    `}` + (guard ? '}' : '')
   );
 }
 
@@ -2785,7 +2944,7 @@ function patchMarkdownCodeComponent(content) {
 
   const shape = rawMarkdownCodeComponentPrefix(component);
   if (!shape) return markdownCodeComponentDegraded(content);
-  const prefixEnd = component.bodyStart + shape.length;
+  const prefixEnd = component.bodyStart + (component.namedFallback ? 0 : shape.length);
   const updated = content.slice(0, component.start) +
     markdownCodeComponentReplacement(component, shape) +
     content.slice(prefixEnd);
@@ -2849,13 +3008,14 @@ function patchAtMentionDeliveryFamily(content) {
       deliveryHelper,
       deliverMention,
       _helperParam,
+      pluralSuffix,
       commandStart,
       vscodeApi,
     ) => {
       const registrations = [];
       if (!hasInsert) {
         registrations.push(
-          `${subscriptions}.push(${vscodeApi}.commands.registerCommand("incipit.claudeCode.insertAtMention",async(__incipitMention)=>{if(typeof __incipitMention!=="string")return!1;await ${deliverMention}(__incipitMention);return!0})),`,
+          `${subscriptions}.push(${vscodeApi}.commands.registerCommand("incipit.claudeCode.insertAtMention",async(__incipitMention)=>{if(typeof __incipitMention!=="string")return!1;await ${deliverMention}(${pluralSuffix ? '[__incipitMention]' : '__incipitMention'});return!0})),`,
         );
       }
       if (!hasVisible) {
@@ -3071,12 +3231,15 @@ function monacoDiffEditorOptionSpans(content) {
       if (ch === '(') { parenDepth += 1; continue; }
       if (ch === ')') { parenDepth -= 1; continue; }
       if (ch === '{') {
-        const parsed = parseHostExpression(content, i);
+        // Parsing at a bundle offset makes Acorn walk the prefix for line information.
+        const parsed = parseHostExpression(content.slice(i));
         const object = parsed?.type === 'SequenceExpression' ? parsed.expressions[0] : parsed;
-        const close = object?.type === 'ObjectExpression' ? object.end - 1 : -1;
+        const close = object?.type === 'ObjectExpression' ? i + object.end - 1 : -1;
         if (close < 0) break;
         if (parenDepth === 1) {
-          const api = content.slice(0, hit).match(/([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)$/)?.[1];
+          let start = hit;
+          while (start > 0 && /[\w$.]/.test(content[start - 1])) start -= 1;
+          const api = content.slice(start, hit).match(/([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)$/)?.[1];
           spans.push({ start: i, end: close + 1, api });
           break;
         }
@@ -3155,8 +3318,14 @@ function patchMonacoDiffFont(content) {
   const ops = [];
   for (const span of spans) {
     const needFamily = countInMonacoDiffSpan(content, span, MONACO_DIFF_FONT_FAMILY_PATCHED_RE) === 0;
-    if (needFamily && countInMonacoDiffSpan(content, span, MONACO_DIFF_FONT_SIZE_SEED_RE) !== 1) {
-      return [content, `${label}: 降级 (未找到唯一渲染锚点)`];
+    let fontSizeEnd;
+    if (needFamily) {
+      const options = parseHostExpression(monacoDiffSpanText(content, span));
+      const sizes = options?.properties.filter(node => propertyName(node) === 'fontSize');
+      if (sizes?.length !== 1 || sizes[0].kind !== 'init') {
+        return [content, `${label}: 降级 (未找到唯一渲染锚点)`];
+      }
+      fontSizeEnd = sizes[0].end;
     }
     const lineOff = countInMonacoDiffSpan(content, span, MONACO_DIFF_LINE_NUMBERS_OFF_RE);
     const lineLegacyOn = countInMonacoDiffSpan(content, span, MONACO_DIFF_LINE_NUMBERS_LEGACY_ON_RE);
@@ -3165,7 +3334,7 @@ function patchMonacoDiffFont(content) {
       return [content, `${label}: 降级 (未找到唯一渲染锚点)`];
     }
     if (needFamily || lineOff > 0 || lineLegacyOn > 0) {
-      ops.push({ span, needFamily, lineOff: lineOff > 0, lineLegacyOn: lineLegacyOn > 0 });
+      ops.push({ span, fontSizeEnd, lineOff: lineOff > 0, lineLegacyOn: lineLegacyOn > 0 });
     }
   }
   if (ops.length === 0) return [content, `${label}: 已存在`];
@@ -3173,8 +3342,8 @@ function patchMonacoDiffFont(content) {
   for (const op of ops.sort((a, b) => b.span.start - a.span.start)) {
     updated = rewriteMonacoDiffSpan(updated, op.span, text => {
       let next = text;
-      if (op.needFamily) {
-        next = next.replace(MONACO_DIFF_FONT_SIZE_SEED_RE, `fontSize:12,${MONACO_DIFF_FONT_FAMILY_OPTIONS}`);
+      if (op.fontSizeEnd !== undefined) {
+        next = `${text.slice(0, op.fontSizeEnd)},${MONACO_DIFF_FONT_FAMILY_OPTIONS}${text.slice(op.fontSizeEnd)}`;
       }
       if (op.lineOff) {
         next = next.replace(MONACO_DIFF_LINE_NUMBERS_OFF_RE, 'lineNumbers:"on",lineDecorationsWidth:0');
@@ -3586,7 +3755,7 @@ function installClaudeCodeVSCodeEnhance(resourceRoot, options = {}) {
 
   const extJsOriginal = fs.readFileSync(target.extensionJsPath, 'utf8');
   const webviewOriginal = fs.readFileSync(target.webviewIndexJsPath, 'utf8');
-  const hostRouteContract = buildHostRouteContract(target, extJsOriginal, webviewOriginal);
+  const hostRouteContract = buildHostRouteContract(target, extJsOriginal, webviewOriginal, options.officialManifest);
 
   // `extension.js`
   let [extJsUpdatedText, extStatusLines, extContracts] = patchExtensionJs(extJsOriginal);

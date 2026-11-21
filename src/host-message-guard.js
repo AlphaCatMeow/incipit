@@ -7,7 +7,10 @@ function privateMessageListeners(content) {
   const listeners = [];
   for (const seed of content.matchAll(/\.webview\s*\.\s*onDidReceiveMessage\s*\(/g)) {
     const parsed = parseHostExpression(content, seed.index + seed[0].length);
-    const callback = parsed?.type === 'SequenceExpression' ? parsed.expressions[0] : parsed;
+    const listener = parsed?.type === 'SequenceExpression' ? parsed.expressions[0] : parsed;
+    // 2.1.330 passes the forwarding callback through a unary event wrapper.
+    const callback = listener?.type === 'CallExpression' && listener.callee.type === 'Identifier' &&
+      listener.arguments.length === 1 ? listener.arguments[0] : listener;
     if (!['ArrowFunctionExpression', 'FunctionExpression'].includes(callback?.type) ||
         callback.body.type !== 'BlockStatement' || callback.params[0]?.type !== 'Identifier') continue;
     const message = callback.params[0].name;

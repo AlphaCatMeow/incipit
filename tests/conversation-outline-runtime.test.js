@@ -40,8 +40,8 @@ assert.ok(runtime.includes("subscribe('sessionChanged'"));
 assert.ok(runtime.includes("subscribe('messagesChanged'"));
 assert.ok(runtime.includes("subscribe('assistantTurnFinalized'"));
 assert.ok(runtime.includes("viewport.addEventListener('scroll', onViewportScroll, { passive: true })"));
-assert.ok(runtime.includes('let sampledEntries = [];'));
-assert.ok(runtime.includes('resolveNearestMarkerKey(entries, sampledEntries, activeRowKey)'));
+assert.ok(runtime.includes('nearestMarkerKey = createNearestMarkerLookup(entries, sampledEntries);'));
+assert.ok(runtime.includes('nearestMarkerKey(activeRowKey)'));
 assert.ok(runtime.includes("event.pointerType === 'touch' || event.pointerType === 'pen'"));
 assert.ok(runtime.includes('coarsePointer && event.detail !== 0'));
 assert.ok(runtime.includes("root.addEventListener('pointerenter', updatePointerModeFromEvent);"),
@@ -65,7 +65,7 @@ assert.ok(runtime.includes('cancelAnimationFrame(measureFrame)'));
 assert.ok(runtime.includes('root.remove();'));
 assert.ok(runtime.includes("node.setAttribute('aria-current', 'location')"));
 assert.ok(runtime.includes('const item = matchedItem || fallbackItem;'));
-assert.ok(runtime.includes('resolveNearestMarkerKey(entries, sampledEntries, focusedRowKey)'));
+assert.ok(runtime.includes('nearestMarkerKey(focusedRowKey)'));
 
 assert.ok(css.includes('[data-incipit-conversation-outline]'));
 assert.ok(css.includes('[data-incipit-outline-marker][data-active="1"]'));

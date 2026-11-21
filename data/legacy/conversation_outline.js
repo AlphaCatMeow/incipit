@@ -6,7 +6,7 @@ import {
   buildOutlineEntries,
   createOutlineJumpController,
   resolveActiveOutlineKey,
-  resolveNearestMarkerKey,
+  createNearestMarkerLookup,
   resolveOwningUserRowKey,
   sampleOutlineEntries,
 } from './conversation_outline_model.js';
@@ -92,7 +92,7 @@ function createOutlineController(ctx) {
   let markerList = null;
   let panel = null;
   let entries = [];
-  let sampledEntries = [];
+  let nearestMarkerKey = createNearestMarkerLookup([], []);
   let currentRecords = [];
   let currentConversationId = null;
   let activeRowKey = null;
@@ -211,7 +211,7 @@ function createOutlineController(ctx) {
 
   function applyActiveState() {
     if (!root) return;
-    const activeMarkerKey = resolveNearestMarkerKey(entries, sampledEntries, activeRowKey);
+    const activeMarkerKey = nearestMarkerKey(activeRowKey);
     root.querySelectorAll('[data-row-key]').forEach(node => {
       const rowKey = node.getAttribute('data-row-key');
       const marker = node.hasAttribute('data-incipit-outline-marker');
@@ -310,7 +310,8 @@ function createOutlineController(ctx) {
       : null;
     markerList.replaceChildren();
     const bookmarks = currentBookmarks();
-    sampledEntries = sampleOutlineEntries(entries, markerCapacity, pinnedRowKeys());
+    const sampledEntries = sampleOutlineEntries(entries, markerCapacity, pinnedRowKeys());
+    nearestMarkerKey = createNearestMarkerLookup(entries, sampledEntries);
     for (const entry of sampledEntries) {
       const button = document.createElement('button');
       button.type = 'button';
@@ -338,7 +339,7 @@ function createOutlineController(ctx) {
     }
     applyActiveState();
     if (focusedRowKey) {
-      const fallbackRowKey = resolveNearestMarkerKey(entries, sampledEntries, focusedRowKey);
+      const fallbackRowKey = nearestMarkerKey(focusedRowKey);
       const markers = markerList.querySelectorAll('[data-incipit-outline-marker]');
       for (const marker of markers) {
         const rowKey = marker.getAttribute('data-row-key');

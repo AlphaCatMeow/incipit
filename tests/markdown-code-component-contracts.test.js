@@ -92,6 +92,40 @@ function assertCanonicalPatch(source, expected, family) {
 assertCanonicalPatch(CLASSIC_SOURCE, CLASSIC_EXPECTED, 'classic createElement');
 assertCanonicalPatch(JSX_SOURCE, JSX_EXPECTED, 'automatic JSX runtime');
 
+// 2.1.330 puts the native color renderer and its Markdown fallback behind a selector.
+const namedFallback = JSX_COMPONENT.replace('code:({children:c,className:d})=>', 'function Plain({children:c,className:d})');
+const selector = 'function selectCode(enabled){return enabled?Native:Plain}';
+const native = 'function Native({children:c,className:d}){return d&&typeof c==="string"?b("native",{source:c}):b(Plain,{className:d,children:c})}';
+const registration = 'code:selectCode(enabled),img:()=>null';
+const namedSource = selector + native + namedFallback +
+  `function components(enabled){return {${registration}}}globalThis.__component=components(false).code;`;
+const [namedPatched, namedStatus] = __test.patchMarkdownCodeComponent(namedSource);
+assert(/已写入/.test(namedStatus), namedStatus);
+assert(namedPatched.startsWith(selector + native), 'native color selection stays intact');
+assert(namedPatched.endsWith(namedSource.slice(namedSource.indexOf('function components('))), 'neighboring components stay intact');
+assertRuntimeBehavior(namedPatched, 'named fallback');
+assert.strictEqual(__test.renderTimeMarkdownCodeIsPatched(namedPatched), true);
+assert.strictEqual(__test.patchMarkdownCodeComponent(namedPatched)[0], namedPatched);
+const selectedNative = executeComponent(namedPatched + 'globalThis.__component=components(true).code;', () => assert.fail('native code was intercepted'));
+assert.strictEqual(selectedNative({ children: 'source', className: 'language-js' }).type, 'native');
+const structured = ['first\n', 'second'];
+for (const className of ['language-js', undefined]) {
+  const delegated = selectedNative({ children: structured, className });
+  assert.strictEqual(delegated.type(delegated.props).props.children, structured);
+}
+
+for (const source of [
+  namedSource.replace(registration, 'code:unrelated(enabled),img:()=>null'),
+  namedSource.replace('enabled?Native:Plain', 'enabled?Plain:Other'),
+  namedSource + selector,
+  namedSource + namedFallback,
+  namedSource + CLASSIC_SOURCE,
+]) {
+  const [unchanged, line] = __test.patchMarkdownCodeComponent(source);
+  assert.strictEqual(unchanged, source, 'an unbound or ambiguous named fallback must stay intact');
+  assert(/降级/.test(line), line);
+}
+
 const V1_COMPONENT = 'code:({children:c,className:d})=>{if(d){let u=String(c),__incipitHtml=window.__INCIPIT_HIGHLIGHT_CODE_HTML__&&window.__INCIPIT_HIGHLIGHT_CODE_HTML__(u,d);if(__incipitHtml!==null&&__incipitHtml!==void 0)return R.default.createElement("code",{className:d+" hljs",dangerouslySetInnerHTML:{__html:__incipitHtml}});return R.default.createElement("code",{className:d},c)}let u=String(c);if(u.includes("★")&&u.includes("Insight"))return R.default.createElement("code",{className:S.insightHeader},c);if(/^─{20,}$/.test(u.trim()))return R.default.createElement("code",{className:S.insightFooter},c);return R.default.createElement("code",null,c)}';
 const v1Source = `const components={${V1_COMPONENT}};globalThis.__component=components.code;`;
 const [v1Patched, v1Line] = __test.patchMarkdownCodeComponent(v1Source);

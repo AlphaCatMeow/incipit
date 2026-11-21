@@ -136,23 +136,25 @@ export function sampleOutlineEntries(entries, maxMarkers, mustKeepRowKeys = new 
     .map(index => source[index]);
 }
 
-export function resolveNearestMarkerKey(entries, sampledEntries, activeRowKey) {
-  if (!activeRowKey || !Array.isArray(entries) || !Array.isArray(sampledEntries)) return null;
-  const activeIndex = entries.findIndex(entry => entry.rowKey === activeRowKey);
-  if (activeIndex < 0 || sampledEntries.length === 0) return null;
+export function createNearestMarkerLookup(entries, sampledEntries) {
+  const positions = new Map();
+  entries.forEach((entry, index) => positions.set(entry.rowKey, index));
+  const markers = sampledEntries.map(({ rowKey }) => ({ rowKey, index: positions.get(rowKey) }));
 
-  let bestKey = null;
-  let bestDistance = Infinity;
-  for (const entry of sampledEntries) {
-    const index = entries.findIndex(candidate => candidate.rowKey === entry.rowKey);
-    if (index < 0) continue;
-    const distance = Math.abs(index - activeIndex);
-    if (distance < bestDistance) {
-      bestDistance = distance;
-      bestKey = entry.rowKey;
+  return activeRowKey => {
+    const activeIndex = positions.get(activeRowKey);
+    if (activeIndex === undefined) return null;
+    let bestKey = null;
+    let bestDistance = Infinity;
+    for (const marker of markers) {
+      const distance = Math.abs(marker.index - activeIndex);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        bestKey = marker.rowKey;
+      }
     }
-  }
-  return bestKey;
+    return bestKey;
+  };
 }
 
 export function resolveOwningUserRowKey(userRows, sourceIndex) {

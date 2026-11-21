@@ -288,6 +288,7 @@ async function handleApply({
       target,
       preparedCustomIcon,
       officialIconPayloads,
+      officialManifest: restorePoint.manifest,
     });
   } catch (exc) {
     console.log(color(t('apply.apply_failed', { msg: exc.message }), Ansi.RED));

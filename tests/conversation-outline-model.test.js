@@ -9,7 +9,7 @@ const assert = require('assert');
     createOutlineJumpController,
     parseOutlineCommandProtocol,
     resolveActiveOutlineKey,
-    resolveNearestMarkerKey,
+    createNearestMarkerLookup,
     resolveOwningUserRowKey,
     sampleOutlineEntries,
   } = await import('../data/legacy/conversation_outline_model.js');
@@ -75,9 +75,30 @@ const assert = require('assert');
     pinned.map(entry => Number(entry.rowKey.slice(4))).slice().sort((a, b) => a - b),
   );
 
-  const nearest = resolveNearestMarkerKey(entries, [entries[0], entries[10], entries[20]], 'row-16');
-  assert.strictEqual(nearest, 'row-20');
-  assert.strictEqual(resolveNearestMarkerKey(entries, [entries[10], entries[20]], 'row-15'), 'row-10');
+  const nearest = createNearestMarkerLookup(entries, [entries[0], entries[10], entries[20]]);
+  assert.strictEqual(nearest('row-16'), 'row-20');
+  assert.strictEqual(nearest('row-15'), 'row-10');
+  assert.strictEqual(nearest('missing'), null);
+  assert.strictEqual(createNearestMarkerLookup(entries, [])('row-0'), null);
+
+  let rowKeyReads = 0;
+  const longOutline = Array.from({ length: 4096 }, (_, index) => {
+    const key = `row-${index}`;
+    return { get rowKey() { rowKeyReads++; return key; } };
+  });
+  const markers = sampleOutlineEntries(longOutline, 32);
+  const markerIndexes = markers.map(marker => Number(marker.rowKey.slice(4)));
+  rowKeyReads = 0;
+  const longNearest = createNearestMarkerLookup(longOutline, markers);
+  for (let index = 0; index < 100; index++) {
+    const key = `row-${index * 40}`;
+    const activeIndex = index * 40;
+    const expected = markerIndexes.reduce((best, next) =>
+      Math.abs(next - activeIndex) < Math.abs(best - activeIndex) ? next : best);
+    assert.strictEqual(longNearest(key), 'row-' + expected);
+  }
+  assert.ok(rowKeyReads <= longOutline.length + markers.length,
+    `100 active-row changes read row keys ${rowKeyReads} times`);
 
   const userRows = [
     { rowKey: 'u0', sourceIndex: 0 },
@@ -149,7 +170,7 @@ const assert = require('assert');
   assert.strictEqual(missing.jump('missing'), false);
   assert.strictEqual(missingBreaks, 1);
 
-  console.log('conversation-outline-model: 31 checks PASSED');
+  console.log(`conversation-outline-model: PASSED (100 active-row changes, ${rowKeyReads} row-key reads including lookup construction)`);
 })().catch(error => {
   console.error(error);
   process.exit(1);
