@@ -393,6 +393,11 @@ const HOST_CONTACT_ROUTE_CATALOG = Object.freeze([
     extensionSha256: 'd7d997a0dfd6634830268bb34f6292466f9a0d5a62e4c6f4d3302c3854c59089',
     webviewSha256: 'da6a959ba0a253849744a262df61a05afe04959869f2b0cd3ccdf8ab9661e47f',
   },
+  {
+    version: '2.1.332',
+    extensionSha256: '29af37a51d50eb222d35ee7dd1485aec2508d30eb1dcd71b30c8cf488d4481d9',
+    webviewSha256: '1f9884c4943be26ff4c3ca16b6d46db6879df5d203111a8bf07fc64f51df9420',
+  },
 ]);
 
 function sanitizeFontFamilyValue(raw) {
@@ -455,8 +460,10 @@ const MARKDOWN_CODE_HIGHLIGHT_CALL =
 // broke this anchor on 2.1.231 (2026-08-13).
 const AT_MENTION_COMMAND_ANCHOR_PATTERN =
   /function ([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*),([A-Za-z_$][\w$]*),([A-Za-z_$][\w$]*)\)\{([\s\S]{0,900}?)(\2\.push\(([A-Za-z_$][\w$]*)\.commands\.registerCommand\("claude-vscode\.insertAtMention")/g;
+// Some builds pass the subscriptions and delivery helper to a separate setup
+// function before registering the command. Keep that call in its original order.
 const AT_MENTION_DELIVERY_ANCHOR_PATTERN =
-  /function ([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*),([A-Za-z_$][\w$]*)\)\{(async function ([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*)\)\{if\(\3\.deliverAtMention(s?)\(\6\)\)return;if\(\3\.revealAndDeliverAtMention\7\(\6\)\)return;\3\.stashAtMention\7ForNextChatSurface\(\6\)[\s\S]{0,200}?\})(\2\.push\(([A-Za-z_$][\w$]*)\.commands\.registerCommand\("claude-vscode\.insertAtMention")/g;
+  /function ([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*),([A-Za-z_$][\w$]*)\)\{(async function ([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*)\)\{if\(\3\.deliverAtMention(s?)\(\6\)\)return;if\(\3\.revealAndDeliverAtMention\7\(\6\)\)return;\3\.stashAtMention\7ForNextChatSurface\(\6\)[\s\S]{0,200}?\}(?:[A-Za-z_$][\w$]*\(\2,\5\)[,;])?)(\2\.push\(([A-Za-z_$][\w$]*)\.commands\.registerCommand\("claude-vscode\.insertAtMention")/g;
 const AT_MENTION_COMMAND_PATCHED_RE =
   /commands\.registerCommand\("incipit\.claudeCode\.insertAtMention",async\(__incipitMention\)=>\{if\(typeof __incipitMention==="string"\)\{if\(![A-Za-z_$][\w$]*\.hasVisibleWebview\(\)\)await [A-Za-z_$][\w$]*\.commands\.executeCommand\("claude-vscode\.editor\.openLast"\);let __incipitFire=\(\)=>[A-Za-z_$][\w$]*\.fire\(__incipitMention\);setTimeout\(__incipitFire,80\);setTimeout\(__incipitFire,360\);return!0\}return!1\}\)/;
 const CLAUDE_VISIBLE_COMMAND_PATCHED_RE =

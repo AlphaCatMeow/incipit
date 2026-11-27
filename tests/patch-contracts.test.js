@@ -5,6 +5,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const vm = require('vm');
+const { parse } = require('acorn');
 
 const { __test } = require('../src/install');
 const { patchContract: makePatchContract } = require('../src/patch-contract');
@@ -1211,6 +1212,18 @@ function assertAtMentionCommandPatchVariants() {
       forbidden: ['await r(__incipitMention)'],
     },
     {
+      label: 'batched delivery with separate setup call (2.1.332)',
+      fixture: AT_MENTION_DELIVERY_FIXTURE.replaceAll('AtMention(', 'AtMentions(')
+        .replace('stashAtMentionFor', 'stashAtMentionsFor')
+        .replace('await r("@"+n.document.fileName)', 'await r(["@"+n.document.fileName])')
+        .replace('}e.push(', '}setupActions(e,r),e.push('),
+      expected: [
+        '}setupActions(e,r),require("./webview/editor-reference.cjs")',
+        'await r([__incipitMention]);return!0',
+      ],
+      forbidden: ['await r(__incipitMention)'],
+    },
+    {
       label: 'delivery family (>= 2.1.231)',
       fixture: AT_MENTION_DELIVERY_FIXTURE,
       // The host helper already walks deliver -> reveal -> stash -> openLast,
@@ -1430,6 +1443,14 @@ function testFixture(root) {
   const webviewPath = path.join(root, 'webview', 'index.js');
   const extensionSource = fs.readFileSync(extensionPath, 'utf8');
   const webviewSource = fs.readFileSync(webviewPath, 'utf8');
+  const webviewIsModule = /<script id="[^"]+" nonce="[^"]+" src="[^"]+" type="module">/.test(extensionSource);
+  const assertWebviewParses = (source, filename) => {
+    if (webviewIsModule) {
+      parse(source, { ecmaVersion: 'latest', sourceType: 'module' });
+      return;
+    }
+    new vm.Script(source, { filename });
+  };
 
   const [extensionPatched, extensionLines, extensionContracts] = __test.patchExtensionJs(extensionSource);
   assert.doesNotThrow(
@@ -1468,7 +1489,7 @@ function testFixture(root) {
     extensionContracts,
   );
   assert.doesNotThrow(
-    () => new vm.Script(webviewPatched, { filename: `${root}/webview/index.js` }),
+    () => assertWebviewParses(webviewPatched, webviewPath),
     `${root}: patched webview/index.js has invalid JavaScript syntax`,
   );
   assertNoGracefulDegradation(`${root} webview/index.js`, webviewLines);
@@ -1483,7 +1504,7 @@ function testFixture(root) {
     extensionContracts,
   );
   assert.doesNotThrow(
-    () => new vm.Script(webviewPatchedAgain, { filename: `${root}/webview/index.js second pass` }),
+    () => assertWebviewParses(webviewPatchedAgain, webviewPath),
     `${root}: patched webview/index.js second pass has invalid JavaScript syntax`,
   );
   assert.strictEqual(webviewPatchedAgain, webviewPatched, `${root}: webview patch is not idempotent`);
