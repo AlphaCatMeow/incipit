@@ -398,6 +398,11 @@ const HOST_CONTACT_ROUTE_CATALOG = Object.freeze([
     extensionSha256: '29af37a51d50eb222d35ee7dd1485aec2508d30eb1dcd71b30c8cf488d4481d9',
     webviewSha256: '1f9884c4943be26ff4c3ca16b6d46db6879df5d203111a8bf07fc64f51df9420',
   },
+  {
+    version: '2.1.333',
+    extensionSha256: '5d21874425d9d79b5be4a0d7e9a2b995a231a8c9824a0e44ca5a9145e926ca3f',
+    webviewSha256: 'f59138f9d7f04fb7e821db17c68896c895d04553af5c072f9a3d3a9148991bce',
+  },
 ]);
 
 function sanitizeFontFamilyValue(raw) {
@@ -2006,11 +2011,16 @@ function badgeCommAttachCandidates(content) {
           }
         }
       }
-      visitSyntax(constructor.body, node => {
-        if (node.type === 'Property' && propertyName(node) === 'type' && node.value.type === 'Literal') {
-          events.add(node.value.value);
-        }
-      });
+      const selectionRelay = methods.find(node =>
+        node.type === 'PropertyDefinition' && !node.static && propertyName(node) === 'selectionRelay',
+      );
+      for (const source of [constructor.body, selectionRelay?.value]) {
+        visitSyntax(source, node => {
+          if (node.type === 'Property' && propertyName(node) === 'type' && node.value.type === 'Literal') {
+            events.add(node.value.value);
+          }
+        });
+      }
     }
     const webview = assignments.get('webview');
     const semantic = hasSuper && webview?.start === match.index &&
