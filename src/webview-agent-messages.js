@@ -10,8 +10,14 @@ function patchAgentMessages(content) {
     const start = starts.filter(index => index < seed.index).pop();
     if (start === undefined || candidates.has(start)) continue;
     const fn = parseHostExpression(content, start);
-    if (!fn || fn.end < seed.index || fn.params[1]?.name !== seed[1]) continue;
-    const record = seed[1], session = fn.params[0]?.name;
+    if (!fn || fn.end < seed.index || !fn.params[1]?.name) continue;
+    const record = seed[1], session = fn.params[0]?.name, message = fn.params[1].name;
+    const declarations = fn.body.body.flatMap(node => node.type === 'VariableDeclaration' ? node.declarations : []);
+    // 2.1.337+ renders the effective message via `record = message.firedPrompt ?? message`.
+    if (record !== message && !declarations.some(({ id, init, end }) =>
+      end <= seed.index && id.name === record && init?.operator === '??' &&
+      init.left.type === 'MemberExpression' && init.left.object.name === message &&
+      propertyName(init.left) === 'firedPrompt' && init.right.name === message)) continue;
     const guard = fn.body.body.find(node => node.type === 'IfStatement' && node.start === seed.index);
     if (!guard || guard.consequent.type !== 'ReturnStatement' || guard.consequent.argument?.value !== null) continue;
     const types = new Set();
@@ -25,8 +31,7 @@ function patchAgentMessages(content) {
           node.properties.some(p => propertyName(p) === 'message' && p.value?.name === record)) renderer = true;
     });
     if (!renderer || !types.has('user') || !types.has('assistant')) continue;
-    const readOnly = fn.body.body.flatMap(node => node.type === 'VariableDeclaration' ? node.declarations : [])
-      .find(node => node.init?.type === 'LogicalExpression' && node.init.operator === '??' &&
+    const readOnly = declarations.find(node => node.init?.type === 'LogicalExpression' && node.init.operator === '??' &&
         node.init.left.type === 'ChainExpression' && propertyName(node.init.left.expression) === 'readOnly');
     candidates.set(start, { guard, record, readOnly: readOnly?.id.name });
   }

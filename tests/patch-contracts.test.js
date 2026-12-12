@@ -112,7 +112,7 @@ function assertWebviewSemanticShape(root, patched, statusLines) {
     `${root}: implicit IDE selection send does not appear disabled`,
   );
   assert(
-    /if\(!1&&\([^;{}]*\bthis\.lastSentSelection\b[^;{}]*\bthis\.selection\.value\b[^;{}]*\)[A-Za-z_$][\w$]*=this\.selection\.value,this\.lastSentSelection=[A-Za-z_$][\w$]*;/.test(patched),
+    /if\(!1&&\([^;{}]*\bthis\.lastSentSelection\b[^;{}]*\)\)([\w$]+)=(?:this\.selection\.value|[\w$]+),this\.lastSentSelection=\1[,;]/.test(patched),
     `${root}: implicit IDE selection send patch shape missing`,
   );
   assert(
@@ -1224,6 +1224,15 @@ function assertAtMentionCommandPatchVariants() {
       forbidden: ['await r(__incipitMention)'],
     },
     {
+      label: 'delivery with destructured context and keyboard routing (2.1.346)',
+      fixture: 'function setup({subscriptions:e,globalState:t},n){let r=init(t);e.push(r);'
+        + 'async function o(a){if(n.deliverAtMentions(a))return;if(n.revealAndDeliverAtMentions(a))return;n.stashAtMentionsForNextChatSurface(a),await open("claude-vscode.editor.openLast",ID)}'
+        + 'function s(a){return V.window.activeTextEditor}async function i(a,l){if(r.note(a),!n.deliverWhereKeyboardWent(l))await o(l)}'
+        + 'actions(e,o),e.push(V.commands.registerCommand("claude-vscode.insertAtMention",async(a)=>{await i(a,[])}))}',
+      expected: ['actions(e,o),require("./webview/editor-reference.cjs")', 'await o([__incipitMention]);return!0', 'of n.webviews'],
+      forbidden: ['await i([__incipitMention])'],
+    },
+    {
       label: 'delivery family (>= 2.1.231)',
       fixture: AT_MENTION_DELIVERY_FIXTURE,
       // The host helper already walks deliver -> reveal -> stash -> openLast,
@@ -1551,33 +1560,45 @@ function assertMarkdownPreprocessPatchDegrades(root) {
   );
 }
 
-function assertImplicitSelectionUpstreamSafe(root) {
-  const webviewPath = path.join(root, 'webview', 'index.js');
-  const webviewSource = fs.readFileSync(webviewPath, 'utf8');
-  const mutated = webviewSource.replace(
-    /if\([A-Za-z_$][\w$]*&&![A-Za-z_$][\w$]*\(this\.lastSentSelection,this\.selection\.value\)\)[A-Za-z_$][\w$]*=this\.selection\.value,this\.lastSentSelection=[A-Za-z_$][\w$]*;/,
-    'if(!1);',
-  );
-  assert.notStrictEqual(mutated, webviewSource, `${root}: test fixture must contain implicit selection send branch`);
-  const [, webviewLines] = __test.patchWebviewIndex(
-    mutated,
-    DEFAULT_FEATURES,
-    DEFAULT_THEME,
-    'en',
-    [],
-  );
-  assert(
-    webviewLines.some(line => /自动选区发送/.test(line) && /上游已禁用/.test(line)),
-    `${root}: missing selection branch should be accepted only when SessionState.send no longer reads this.selection.value`,
-  );
+function assertSelectionSnapshotIsolation() {
+  const snapshot = 'let u,p=r?.atPress?r.atPress.selection:this.selection.value;';
+  const branch = 'if(n&&(!same(this.lastSentSelection,p)||this.canTakeBack(this.queuedWith.selection)))u=p,this.lastSentSelection=u,this.selectionOnItsWay=void 0,c=u!==void 0;';
+  const source = `class Session {async send(n,r){this.launchClaude();let c=!1;${snapshot}${branch}return this.sendInput(u,c)}}`;
+  const patch = __test.patchDisableImplicitSelectionSend;
+  const [patched] = patch(source);
+  assert.strictEqual(patch(patched)[0], patched);
+  assert.strictEqual(__test.assessImplicitSelectionSendContact(patched).status, 'patched');
+  for (const code of [source, patched]) {
+    const session = vm.runInNewContext(`${code};new Session()`, { same: (a, b) => a === b });
+    const calls = [];
+    Object.assign(session, {
+      selection: { value: 'live' }, queuedWith: {}, launchClaude() {},
+      sendInput(value, taken) { calls.push([value, taken]); },
+    });
+    session.send(true);
+    session.send(true, { atPress: { selection: 'queued' } });
+    assert.deepStrictEqual(calls, code === source ? [['live', true], ['queued', true]] : [[undefined, false], [undefined, false]]);
+  }
+  for (const invalid of [source.replace('u=p,', 'u=other,'), source.replace('r.atPress.selection', 'other.selection'), source.replace(snapshot, snapshot + branch + snapshot)]) {
+    assert.throws(() => patch(invalid), /自动选区发送/);
+  }
+}
+
+function assertImplicitSelectionUpstreamSafe() {
+  const send = 'async send(){this.launchClaude();return this.sendInput()}';
+  const [unchanged, line, assessment] = __test.patchDisableImplicitSelectionSend(send);
+  assert.strictEqual(unchanged, send);
+  assert.strictEqual(assessment.status, 'upstreamSafe');
+  assert.match(line, /上游已禁用/);
+  assert.throws(() => __test.patchDisableImplicitSelectionSend(send.replace('sendInput()', 'sendInput(this.selection.value)')), /自动选区发送/);
 }
 
 function assertImplicitSelectionCompareDriftStillPatches(root) {
   const webviewPath = path.join(root, 'webview', 'index.js');
   const webviewSource = fs.readFileSync(webviewPath, 'utf8');
   const mutated = webviewSource.replace(
-    /if\(([A-Za-z_$][\w$]*)&&![A-Za-z_$][\w$]*\(this\.lastSentSelection,this\.selection\.value\)\)([A-Za-z_$][\w$]*)=this\.selection\.value,this\.lastSentSelection=\2;/,
-    'if($1&&__incipitRenamedSelectionCompare(this.lastSentSelection,this.selection.value)===false)$2=this.selection.value,this.lastSentSelection=$2;',
+    /![\w$]+\(this\.lastSentSelection,(this\.selection\.value|[\w$]+)\)/,
+    '__incipitRenamedSelectionCompare(this.lastSentSelection,$1)===false',
   );
   assert.notStrictEqual(mutated, webviewSource, `${root}: test fixture must contain implicit selection compare branch`);
   const [patched, webviewLines] = __test.patchWebviewIndex(
@@ -1614,6 +1635,46 @@ function assertImplicitSelectionShapeDriftFailsClosed(root) {
     /自动选区发送/,
     `${root}: reshaped selection reads must fail closed instead of being treated as upstream-disabled`,
   );
+}
+
+function assertFiredPromptOwnership() {
+  const { patchAgentMessages } = require('../src/webview-agent-messages');
+  const source = 'function render(e,t,c){let u=c?.readOnly??!1,p=t.firedPrompt??t;'
+    + 'if(p.isEmpty&&!p.isFired||p.isResumeFiller)return null;'
+    + 'if(p.type==="user"||p.type==="assistant")return {session:e,message:p}}';
+  const [patched] = patchAgentMessages(source);
+  assert.notStrictEqual(patched, source);
+  assert.strictEqual(patchAgentMessages(patched)[0], patched);
+  const render = vm.runInNewContext(`(${patched})`);
+  const msg = { type: 'assistant', sdkParentToolUseId: 'child' };
+  assert.strictEqual(render({}, msg), null);
+  assert.strictEqual(render({}, { firedPrompt: msg }), null);
+  assert.strictEqual(render({}, { firedPrompt: msg }, { readOnly: true }).message, msg);
+  const normal = { type: 'user', isFired: true, isEmpty: true };
+  assert.strictEqual(render({}, { firedPrompt: normal }).message, normal);
+  const unrelated = source.replace('t.firedPrompt??t', 'e.firedPrompt??t');
+  assert.strictEqual(patchAgentMessages(unrelated)[0], unrelated);
+}
+
+function assertChatCspIsolation() {
+  const auxiliary = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src ${e.cspSource}; style-src \'nonce-${e.nonce}\'; script-src \'nonce-${e.nonce}\';">';
+  const chat = 'w=`style-src ${e.cspSource} \'unsafe-inline\'`,v=`font-src ${e.cspSource}`;'
+    + 'return `<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; ${w}; ${v}; ${T}; script-src \'nonce-${E}\'; ${A};">`';
+  const cdn = 'https://cdnjs.cloudflare.com';
+  for (const [directive, text] of [
+    ['style-src', "style-src ${e.cspSource} 'unsafe-inline'"],
+    ['script-src', "script-src 'nonce-${E}'"],
+    ['font-src', 'font-src ${e.cspSource}'],
+  ]) {
+    const requiredTokens = directive === 'font-src' ? [cdn, 'data:'] : [cdn];
+    const patch = source => __test.patchCspDirective(source, { directive, requiredTokens, label: directive })[0];
+    const expected = chat.replace(text, `${text} ${requiredTokens.join(' ')}`);
+    assert.strictEqual(patch(auxiliary + chat), auxiliary + expected);
+    assert.strictEqual(patch(chat + auxiliary), expected + auxiliary);
+    assert.strictEqual(patch(auxiliary + expected), auxiliary + expected);
+    assert.throws(() => patch(auxiliary), /required-csp-tokens-missing/);
+    assert.throws(() => patch(chat + chat), /required-csp-tokens-missing/);
+  }
 }
 
 function assertCspDirectiveTokenOrderDriftStillPatches(root) {
@@ -1696,6 +1757,10 @@ function assertWrappedMessageListeners() {
 }
 
 assertWrappedMessageListeners();
+assertChatCspIsolation();
+assertSelectionSnapshotIsolation();
+assertFiredPromptOwnership();
+assertImplicitSelectionUpstreamSafe();
 assertRuntimeSourceContracts();
 assertHostStateBridgePatchVariants();
 assertAtMentionCommandPatchVariants();
@@ -1727,7 +1792,6 @@ if (!fixtures.length) {
 assertPreviouslyUnknownRouteUpgrades(fixtures[0]);
 assertLowRiskVisualPatchDegrades(fixtures[fixtures.length - 1]);
 assertMarkdownPreprocessPatchDegrades(fixtures[fixtures.length - 1]);
-assertImplicitSelectionUpstreamSafe(fixtures[fixtures.length - 1]);
 assertImplicitSelectionCompareDriftStillPatches(fixtures[fixtures.length - 1]);
 assertImplicitSelectionShapeDriftFailsClosed(fixtures[fixtures.length - 1]);
 assertCspDirectiveTokenOrderDriftStillPatches(fixtures[fixtures.length - 1]);

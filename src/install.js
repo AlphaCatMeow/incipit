@@ -403,6 +403,16 @@ const HOST_CONTACT_ROUTE_CATALOG = Object.freeze([
     extensionSha256: '5d21874425d9d79b5be4a0d7e9a2b995a231a8c9824a0e44ca5a9145e926ca3f',
     webviewSha256: 'f59138f9d7f04fb7e821db17c68896c895d04553af5c072f9a3d3a9148991bce',
   },
+  {
+    version: '2.1.337',
+    extensionSha256: '08d220d4e9c1cd280ba43b96798dc4d133d636347078fa6e59efca97505ef514',
+    webviewSha256: 'b7c8745c1a0786d64f7eeb9bf9ec433c12ed4ef31f7b9ec9d49810eb5d9bf6d2',
+  },
+  {
+    version: '2.1.346',
+    extensionSha256: '176342b58f4299b5ea68cbb7a657c559cc685f26330e1849861481a7296ea295',
+    webviewSha256: 'c5f8c42f61045b4ccafc0c0ac216e8671de3a7f8d1694098db20f4c044a3a64e',
+  },
 ]);
 
 function sanitizeFontFamilyValue(raw) {
@@ -465,10 +475,15 @@ const MARKDOWN_CODE_HIGHLIGHT_CALL =
 // broke this anchor on 2.1.231 (2026-08-13).
 const AT_MENTION_COMMAND_ANCHOR_PATTERN =
   /function ([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*),([A-Za-z_$][\w$]*),([A-Za-z_$][\w$]*)\)\{([\s\S]{0,900}?)(\2\.push\(([A-Za-z_$][\w$]*)\.commands\.registerCommand\("claude-vscode\.insertAtMention")/g;
-// Some builds pass the subscriptions and delivery helper to a separate setup
-// function before registering the command. Keep that call in its original order.
-const AT_MENTION_DELIVERY_ANCHOR_PATTERN =
-  /function ([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*),([A-Za-z_$][\w$]*)\)\{(async function ([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*)\)\{if\(\3\.deliverAtMention(s?)\(\6\)\)return;if\(\3\.revealAndDeliverAtMention\7\(\6\)\)return;\3\.stashAtMention\7ForNextChatSurface\(\6\)[\s\S]{0,200}?\}(?:[A-Za-z_$][\w$]*\(\2,\5\)[,;])?)(\2\.push\(([A-Za-z_$][\w$]*)\.commands\.registerCommand\("claude-vscode\.insertAtMention")/g;
+// 2.1.346 destructures the extension context and adds keyboard routing.
+// Preserve the entire setup prefix and reuse the original delivery helper.
+const AT_MENTION_DELIVERY_ANCHOR_PATTERN = new RegExp(
+  String.raw`(function [\w$]+\((?:\{subscriptions:)?([\w$]+)(?:,globalState:[\w$]+\})?,([\w$]+)\)\{(?:let [^;{}]+;\2\.push\([\w$]+\);)?` +
+  String.raw`async function ([\w$]+)\(([\w$]+)\)\{if\(\3\.deliverAtMention(s?)\(\5\)\)return;if\(\3\.revealAndDeliverAtMention\6\(\5\)\)return;\3\.stashAtMention\6ForNextChatSurface\(\5\)[^{}]{0,200}\}` +
+  String.raw`(?:function [\w$]+\([^)]*\)\{[^{}]*\}async function [\w$]+\([^)]*\)\{[^{}]*await \4\([\w$]+\)\})?` +
+  String.raw`(?:[\w$]+\(\2,\4\)[,;])?)(\2\.push\(([\w$]+)\.commands\.registerCommand\("claude-vscode\.insertAtMention")`,
+  'g',
+);
 const AT_MENTION_COMMAND_PATCHED_RE =
   /commands\.registerCommand\("incipit\.claudeCode\.insertAtMention",async\(__incipitMention\)=>\{if\(typeof __incipitMention==="string"\)\{if\(![A-Za-z_$][\w$]*\.hasVisibleWebview\(\)\)await [A-Za-z_$][\w$]*\.commands\.executeCommand\("claude-vscode\.editor\.openLast"\);let __incipitFire=\(\)=>[A-Za-z_$][\w$]*\.fire\(__incipitMention\);setTimeout\(__incipitFire,80\);setTimeout\(__incipitFire,360\);return!0\}return!1\}\)/;
 const CLAUDE_VISIBLE_COMMAND_PATCHED_RE =
@@ -481,6 +496,10 @@ const IMPLICIT_SELECTION_SEND_BRANCH_PATTERN =
   /if\((?!\!1&&)([^;{}]*\bthis\.lastSentSelection\b[^;{}]*\bthis\.selection\.value\b[^;{}]*)\)([A-Za-z_$][\w$]*)=this\.selection\.value,this\.lastSentSelection=\2;/g;
 const IMPLICIT_SELECTION_SEND_PATCHED_BRANCH_RE =
   /if\(!1&&[^;{}]*\bthis\.lastSentSelection\b[^;{}]*\bthis\.selection\.value\b[^;{}]*\)([A-Za-z_$][\w$]*)=this\.selection\.value,this\.lastSentSelection=\1;/g;
+// Newer send() snapshots the selection at keypress. Bind both locals and
+// the options object so an unrelated comparison cannot become a patch site.
+const IMPLICIT_SELECTION_SNAPSHOT_PATTERN =
+  /(let ([\w$]+),([\w$]+)=([\w$]+)\?\.atPress\?\4\.atPress\.selection:this\.selection\.value;)if\(([^;{}]*\bthis\.lastSentSelection,\3\)[^;{}]*)\)\2=\3,this\.lastSentSelection=\2,this\.selectionOnItsWay=void 0,[\w$]+=\2!==void 0;/g;
 const STREAM_UNHANDLED_CASE_PATTERN =
   /function ([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*),([A-Za-z_$][\w$]*)\)\{throw Error\(\3\?\?`Unhandled case: \$\{\2\}`\)\}/g;
 const STREAM_UNHANDLED_CASE_PATCHED_RE =
@@ -1901,16 +1920,31 @@ function cspDirectivePattern(directive) {
   );
 }
 
+function isChatCspDirective(content, index, directive, tokens) {
+  // The chat page builds style and font directives from the webview origin.
+  // Auxiliary pages also interpolate nonces, including in their style-src.
+  if (directive !== 'script-src') {
+    return tokens.some(token => /^\$\{[\w$]+\.cspSource\}$/.test(token));
+  }
+  // Only the chat meta tag interpolates entire directives (e.g. ${style};).
+  // A nonce by itself also occurs in the auxiliary page's inline policy.
+  if (!tokens.some(token => /^'nonce-\$\{[^}]+\}'$/.test(token))) return false;
+  const start = content.lastIndexOf('<', index);
+  const end = content.indexOf('>', index);
+  if (start < 0 || end < 0) return false;
+  const tag = content.slice(start, end);
+  return /^<meta\s[^<>]*\bhttp-equiv="Content-Security-Policy"/i.test(tag) &&
+    /;\s*\$\{[\w$]+\}\s*;/.test(tag);
+}
+
 function cspDirectiveCandidates(content, directive) {
   const pattern = cspDirectivePattern(directive);
   const matches = [];
   let match;
   while ((match = pattern.exec(content))) {
     const segment = match[0];
-    // The bundle also contains documentation/example CSP strings. The real
-    // webview CSP is the one composed from VS Code's dynamic cspSource/nonce.
-    if (!segment.includes('${')) continue;
     const tokens = segment.match(CSP_TOKEN_PATTERN) || [];
+    if (!isChatCspDirective(content, match.index, directive, tokens)) continue;
     matches.push({
       index: match.index,
       text: segment,
@@ -2321,18 +2355,13 @@ function sessionSendBusinessCandidates(content) {
 
 function implicitSelectionBranchMatches(body) {
   const unsafe = regexMatches(IMPLICIT_SELECTION_SEND_BRANCH_PATTERN, body)
-    .map(match => ({
-      index: match.index,
-      text: match[0],
-      condition: match[1],
-      selectionVar: match[2],
-    }));
-  const patched = regexMatches(IMPLICIT_SELECTION_SEND_PATCHED_BRANCH_RE, body)
-    .map(match => ({
-      index: match.index,
-      text: match[0],
-      selectionVar: match[1],
-    }));
+    .map(match => ({ index: match.index, condition: match[1] }));
+  const patched = regexMatches(IMPLICIT_SELECTION_SEND_PATCHED_BRANCH_RE, body);
+  for (const match of regexMatches(IMPLICIT_SELECTION_SNAPSHOT_PATTERN, body)) {
+    const condition = match[5];
+    if (condition.startsWith('!1&&(') && condition.endsWith(')')) patched.push(match);
+    else unsafe.push({ index: match.index + match[1].length, condition });
+  }
   return { unsafe, patched };
 }
 
@@ -3019,10 +3048,9 @@ function patchAtMentionDeliveryFamily(content) {
   return [
     content.replace(AT_MENTION_DELIVERY_ANCHOR_PATTERN, (
       _match,
-      functionName,
+      setupPrefix,
       subscriptions,
       manager,
-      deliveryHelper,
       deliverMention,
       _helperParam,
       pluralSuffix,
@@ -3045,7 +3073,7 @@ function patchAtMentionDeliveryFamily(content) {
           `${subscriptions}.push(${vscodeApi}.commands.registerCommand("incipit.claudeCode.hasVisibleWebview",()=>{try{for(let __incipitSurface of ${manager}.webviews)if(__incipitSurface.isChatSurface&&__incipitSurface.isVisible())return!0;return!1}catch(__incipitShapeError){return!0}})),`,
         );
       }
-      return `function ${functionName}(${subscriptions},${manager}){${deliveryHelper}${registrations.join('')}${commandStart}`;
+      return `${setupPrefix}${registrations.join('')}${commandStart}`;
     }
     ),
     `${padLabel('@引用命令桥')}: 已写入`,
@@ -3087,12 +3115,11 @@ function patchDisableImplicitSelectionSend(content) {
   }
   if (patchable.length === 1) {
     const { candidate, branch } = patchable[0];
-    const absoluteIndex = candidate.bodyStart + branch.index;
-    const replacement =
-      `if(!1&&(${branch.condition}))${branch.selectionVar}=this.selection.value,this.lastSentSelection=${branch.selectionVar};`;
-    const updated = content.slice(0, absoluteIndex) +
-      replacement +
-      content.slice(absoluteIndex + branch.text.length);
+    // Keep the host's assignment and queue bookkeeping intact behind the guard.
+    const conditionStart = candidate.bodyStart + branch.index + 'if('.length;
+    const updated = content.slice(0, conditionStart) +
+      `!1&&(${branch.condition})` +
+      content.slice(conditionStart + branch.condition.length);
     const assessment = assessImplicitSelectionSendContact(updated);
     requireHighRiskContract(
       installContractFromAssessment('install.implicitSelectionSend', '', assessment),
@@ -3941,6 +3968,7 @@ module.exports = {
     installCompanionExtension,
     companionExtensionVersion,
     patchExtensionJs,
+    patchCspDirective,
     patchExtensionHtmlHead,
     patchWebviewIndex,
     buildWebviewConfigPreamble,
@@ -3955,6 +3983,7 @@ module.exports = {
     assertExtensionPatchContracts,
     assessWebviewPatchContracts,
     assessImplicitSelectionSendContact,
+    patchDisableImplicitSelectionSend,
     assessHostStateBridgeContact,
     monacoDiffEditorOptionSpans,
     patchMonacoDiffTheme,
